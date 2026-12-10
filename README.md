@@ -6,12 +6,13 @@ It runs entirely in the browser. There is no login and no server: data stays in 
 
 ## Using the app
 
-1. Open the month. Type the hours for Kranji and MySep in the row of the day (decimals like `3.5` or `3,5`).
-2. Click the day to choose activities (Sales & BD, Quotations & proposals, Technical support, Travel, Admin, Vacation) and write a short description for each company.
-3. Saturdays are light blue. Sundays, Italian public holidays and vacation days are light red.
-4. At month end use **Export** → Kranji or MySep → **PDF** or **Excel**. The PDF has signature lines.
-5. **Year** shows the monthly totals and the split between the two companies.
-6. **Settings → Save backup** once a month. Keep the file in OneDrive. **Restore from backup** brings everything back.
+1. **Week** shows 7 days x 24 hours. Working hours 09:00-18:00 are highlighted.
+2. Click an hour, or drag over several hours (also across days). On the right choose **Kranji** or **MySep**, the activity (Sales & BD, Quotations & proposals, Technical support, Travel, Admin) and a short note, then **Save** (or Enter).
+3. **Delete** clears the selected hours. **Esc** cancels the selection.
+4. Tick **Vacation** under a day to mark it as vacation. Saturdays are light blue. Sundays, Italian public holidays and vacation days are light red.
+5. **Month** shows totals per company and per day. Export **PDF** or **Excel** for Kranji or MySep. The report lists each time block with activity and note, and has signature lines.
+6. **Year** shows the monthly totals and the split between the two companies.
+7. **Settings → Save backup** once a month. Keep the file in OneDrive. **Restore from backup** brings everything back.
 
 > Data lives only in the browser where you typed it. If you clear the browser's site data it is gone, so keep backups.
 

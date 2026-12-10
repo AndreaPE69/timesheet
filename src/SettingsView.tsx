@@ -49,7 +49,7 @@ export default function SettingsView({ consultant, lastBackup }: { consultant: s
       </div>
       <div className="panel">
         <h2>About</h2>
-        <p className="muted">Works offline. Italian public holidays are marked automatically. Activities: Sales &amp; BD, Quotations &amp; proposals, Technical support, Travel, Admin, Vacation.</p>
+        <p className="muted">Works offline. Italian public holidays are marked automatically. Activities: Sales &amp; BD, Quotations &amp; proposals, Technical support, Travel, Admin. Vacation is set per day in the week view.</p>
       </div>
     </section>
   );

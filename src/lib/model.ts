@@ -11,37 +11,58 @@ export const ACTIVITIES = [
   'Technical support',
   'Travel',
   'Admin',
-  'Vacation',
 ] as const;
 export type Activity = (typeof ACTIVITIES)[number];
 
-export interface CompanyEntry {
-  hours: number | null;
-  activities: Activity[];
-  description: string;
+/** Working hours that are highlighted in the grid: 09:00 to 18:00. */
+export const WORK_START = 9;
+export const WORK_END = 18;
+
+export interface Slot {
+  company: CompanyKey;
+  activity: Activity;
+  note: string;
 }
 
 export interface DayRecord {
   date: string; // YYYY-MM-DD
-  kranji: CompanyEntry;
-  mysep: CompanyEntry;
+  /** key = hour 0..23 (the hour that starts at that time) */
+  slots: Record<number, Slot>;
+  vacation: boolean;
   updatedAt: number;
 }
 
-export const emptyEntry = (): CompanyEntry => ({ hours: null, activities: [], description: '' });
+export const emptyDay = (date: string): DayRecord => ({ date, slots: {}, vacation: false, updatedAt: 0 });
 
-export const emptyDay = (date: string): DayRecord => ({
-  date,
-  kranji: emptyEntry(),
-  mysep: emptyEntry(),
-  updatedAt: 0,
-});
+export const isEmptyDay = (d: DayRecord) => !d.vacation && Object.keys(d.slots).length === 0;
 
-export const isVacation = (d: DayRecord | undefined) =>
-  !!d && (d.kranji.activities.includes('Vacation') || d.mysep.activities.includes('Vacation'));
+export function hoursFor(d: DayRecord | undefined, key: CompanyKey) {
+  if (!d) return 0;
+  return Object.values(d.slots).filter((s) => s.company === key).length;
+}
 
-export const dayTotal = (d: DayRecord | undefined) =>
-  d ? (d.kranji.hours ?? 0) + (d.mysep.hours ?? 0) : 0;
+export const dayTotal = (d: DayRecord | undefined) => (d ? Object.keys(d.slots).length : 0);
 
-export const entryIsEmpty = (e: CompanyEntry) =>
-  (e.hours ?? 0) === 0 && e.activities.length === 0 && e.description.trim() === '';
+export interface Block {
+  from: number; // hour
+  to: number; // exclusive
+  company: CompanyKey;
+  activity: Activity;
+  note: string;
+}
+
+/** Merge consecutive hours with the same company, activity and note. */
+export function blocks(d: DayRecord | undefined): Block[] {
+  if (!d) return [];
+  const out: Block[] = [];
+  for (let h = 0; h < 24; h++) {
+    const s = d.slots[h];
+    if (!s) continue;
+    const last = out[out.length - 1];
+    if (last && last.to === h && last.company === s.company && last.activity === s.activity && last.note === s.note) last.to = h + 1;
+    else out.push({ from: h, to: h + 1, company: s.company, activity: s.activity, note: s.note });
+  }
+  return out;
+}
+
+export const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;

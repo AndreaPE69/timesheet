@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './lib/db';
 import { fmtHours, iso, monthName } from './lib/dates';
-import { dayTotal, isVacation } from './lib/model';
+import { hoursFor } from './lib/model';
 
 export default function YearView({ year, onOpen }: { year: number; onOpen: (m: number) => void }) {
   const records = useLiveQuery(() => db.days.where('date').between(iso(year, 1, 1), iso(year, 12, 31), true, true).toArray(), [year]);
@@ -10,10 +10,11 @@ export default function YearView({ year, onOpen }: { year: number; onOpen: (m: n
     const r = Array.from({ length: 12 }, (_, i) => ({ m: i + 1, k: 0, s: 0, worked: 0, vac: 0 }));
     for (const d of records ?? []) {
       const x = r[Number(d.date.slice(5, 7)) - 1];
-      x.k += d.kranji.hours ?? 0;
-      x.s += d.mysep.hours ?? 0;
-      if (dayTotal(d) > 0) x.worked++;
-      if (isVacation(d)) x.vac++;
+      const a = hoursFor(d, 'kranji'), b = hoursFor(d, 'mysep');
+      x.k += a;
+      x.s += b;
+      if (a + b > 0) x.worked++;
+      if (d.vacation) x.vac++;
     }
     return r;
   }, [records]);

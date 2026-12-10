@@ -24,3 +24,14 @@ describe('dates', () => {
     expect(weekdayIndex('2026-12-01')).toBe(1);
   });
 });
+
+import { weekStart, isoWeek, addDays, weekLabel } from './dates';
+describe('weeks', () => {
+  it('works out weeks', () => {
+    expect(weekStart('2026-12-10')).toBe('2026-12-07');
+    expect(isoWeek('2026-12-10')).toBe(50);
+    expect(isoWeek('2027-01-01')).toBe(53);
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(weekLabel('2026-12-31').range).toBe('28 Dec 2026 - 3 Jan 2027');
+  });
+});

@@ -89,3 +89,31 @@ export function todayIso() {
 }
 
 export const fmtHours = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''));
+
+export function addDays(s: string, n: number) {
+  const { y, m, d } = parseIso(s);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+}
+
+export const weekStart = (s: string) => addDays(s, -weekdayIndex(s));
+
+export function weekDates(s: string) {
+  const start = weekStart(s);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+}
+
+/** ISO 8601 week number. */
+export function isoWeek(s: string) {
+  const thu = parseIso(addDays(s, 3 - weekdayIndex(s)));
+  const jan1 = Date.UTC(thu.y, 0, 1);
+  return Math.floor((Date.UTC(thu.y, thu.m - 1, thu.d) - jan1) / 86400000 / 7) + 1;
+}
+
+export function weekLabel(s: string) {
+  const days = weekDates(s);
+  const a = parseIso(days[0]), b = parseIso(days[6]);
+  const M = (m: number) => monthName(m).slice(0, 3);
+  const range = a.m === b.m ? `${a.d}-${b.d} ${M(b.m)} ${b.y}` : a.y === b.y ? `${a.d} ${M(a.m)} - ${b.d} ${M(b.m)} ${b.y}` : `${a.d} ${M(a.m)} ${a.y} - ${b.d} ${M(b.m)} ${b.y}`;
+  return { week: isoWeek(s), range };
+}

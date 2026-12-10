@@ -3,23 +3,25 @@ import { buildReport } from './report';
 import { emptyDay } from './model';
 
 describe('buildReport', () => {
-  it('keeps only the chosen company and sums hours', () => {
+  it('lists time blocks for one company and sums hours', () => {
     const a = emptyDay('2026-12-01');
-    a.kranji = { hours: 3, activities: ['Sales & BD'], description: 'Call NMDC' };
-    a.mysep = { hours: 5, activities: ['Technical support'], description: '' };
+    for (const h of [9, 10, 11]) a.slots[h] = { company: 'kranji', activity: 'Sales & BD', note: 'Call NMDC' };
+    for (const h of [14, 15]) a.slots[h] = { company: 'mysep', activity: 'Technical support', note: '' };
     const b = emptyDay('2026-12-02');
-    b.mysep = { hours: 2.5, activities: [], description: '' };
+    b.slots[10] = { company: 'mysep', activity: 'Admin', note: '' };
     const c = emptyDay('2026-12-03');
-    c.kranji = { hours: null, activities: ['Vacation'], description: '' };
-    c.mysep = { hours: null, activities: ['Vacation'], description: '' };
+    c.vacation = true;
     const m = new Map([a, b, c].map((d) => [d.date, d]));
     const k = buildReport(m, 'kranji', 2026, 12, 'Andrea Luongo');
-    expect(k.rows.map((r) => r.date)).toEqual(['2026-12-01', '2026-12-03']);
+    expect(k.rows.map((r) => [r.date, r.time, r.hours])).toEqual([
+      ['2026-12-01', '09:00-12:00', 3],
+      ['2026-12-03', '', 0],
+    ]);
     expect(k.totalHours).toBe(3);
     expect(k.daysWorked).toBe(1);
     expect(k.vacationDays).toBe(1);
-    const ms = buildReport(m, 'mysep', 2026, 12, 'Andrea Luongo');
-    expect(ms.totalHours).toBe(7.5);
-    expect(ms.daysWorked).toBe(2);
+    const s = buildReport(m, 'mysep', 2026, 12, 'Andrea Luongo');
+    expect(s.totalHours).toBe(3);
+    expect(s.daysWorked).toBe(2);
   });
 });

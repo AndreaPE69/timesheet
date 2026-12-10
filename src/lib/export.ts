@@ -76,20 +76,21 @@ export async function exportPdf(r: CompanyReport) {
   autoTable(doc, {
     startY: y,
     margin: { left: M, right: M },
-    head: [['Date', 'Hours', 'Activity', 'Description']],
+    head: [['Date', 'Time', 'Hours', 'Activity', 'Note']],
     body: r.rows.length
-      ? r.rows.map((x) => [formatDay(x.date), x.hours ? fmt(x.hours) : '', x.activities, x.description])
-      : [['No entries this month', '', '', '']],
-    foot: [['Total', { content: fmt(r.totalHours), styles: { halign: 'right' } }, '', '']],
+      ? r.rows.map((x) => [x.firstOfDay || x.vacation ? formatDay(x.date) : '', x.time, x.hours ? fmt(x.hours) : '', x.activity, x.note])
+      : [['No entries this month', '', '', '', '']],
+    foot: [['Total', '', { content: fmt(r.totalHours), styles: { halign: 'right' } }, '', '']],
     showFoot: 'lastPage',
     styles: { fontSize: 9, cellPadding: 2, valign: 'top', lineColor: [225, 225, 225], lineWidth: 0.1 },
     headStyles: { fillColor: color, textColor: 255, fontStyle: 'bold' },
     footStyles: { fillColor: [241, 245, 249], textColor: 20, fontStyle: 'bold' },
     columnStyles: {
       0: { cellWidth: 30 },
-      1: { cellWidth: 15, halign: 'right' },
-      2: { cellWidth: 42 },
-      3: { cellWidth: 'auto' },
+      1: { cellWidth: 24 },
+      2: { cellWidth: 13, halign: 'right' },
+      3: { cellWidth: 40 },
+      4: { cellWidth: 'auto' },
     },
     didParseCell: (d) => {
       if (d.section === 'body' && r.rows[d.row.index]?.vacation) d.cell.styles.fillColor = [254, 226, 226];
@@ -135,13 +136,13 @@ export async function exportXlsx(r: CompanyReport) {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(`${r.company.name} ${r.year}-${String(r.month).padStart(2, '0')}`);
-  ws.columns = [{ width: 18 }, { width: 9 }, { width: 32 }, { width: 70 }];
+  ws.columns = [{ width: 18 }, { width: 14 }, { width: 8 }, { width: 26 }, { width: 60 }];
   ws.addRow(['Monthly Timesheet']).font = { bold: true, size: 14 };
   ws.addRow(['Company', r.company.legal]);
   ws.addRow(['Consultant', r.consultant]);
   ws.addRow(['Period', periodLabel(r)]);
   ws.addRow([]);
-  const head = ws.addRow(['Date', 'Hours', 'Activity', 'Description']);
+  const head = ws.addRow(['Date', 'Time', 'Hours', 'Activity', 'Note']);
   const argb = 'FF' + r.company.color.slice(1).toUpperCase();
   head.eachCell((c) => {
     c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -150,22 +151,20 @@ export async function exportXlsx(r: CompanyReport) {
   const first = ws.rowCount + 1;
   for (const x of r.rows) {
     const [y, m, d] = x.date.split('-').map(Number);
-    const row = ws.addRow([new Date(Date.UTC(y, m - 1, d)), x.hours || null, x.activities, x.description]);
+    const row = ws.addRow([new Date(Date.UTC(y, m - 1, d)), x.time, x.hours || null, x.activity, x.note]);
     row.getCell(1).numFmt = 'ddd dd mmm yyyy';
-    row.getCell(2).numFmt = '0.0';
-    row.getCell(4).alignment = { wrapText: true, vertical: 'top' };
-    row.alignment = { vertical: 'top' };
+    row.getCell(3).numFmt = '0';
+    row.getCell(5).alignment = { wrapText: true, vertical: 'top' };
     if (x.vacation)
       row.eachCell({ includeEmpty: true }, (c) => {
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
       });
   }
   const last = ws.rowCount;
-  const tot = ws.addRow(['Total', r.rows.length ? { formula: `SUM(B${first}:B${last})`, result: r.totalHours } : 0]);
+  const tot = ws.addRow(['Total', '', r.rows.length ? { formula: `SUM(C${first}:C${last})`, result: r.totalHours } : 0]);
   tot.font = { bold: true };
-  tot.getCell(2).numFmt = '0.0';
-  ws.addRow(['Days worked', r.daysWorked]);
-  ws.addRow(['Vacation days', r.vacationDays]);
+  ws.addRow(['Days worked', '', r.daysWorked]);
+  ws.addRow(['Vacation days', '', r.vacationDays]);
   const buf = await wb.xlsx.writeBuffer();
   downloadBlob(
     new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
@@ -174,5 +173,5 @@ export async function exportXlsx(r: CompanyReport) {
 }
 
 function fmt(n: number) {
-  return Number.isInteger(n) ? n.toFixed(1) : n.toFixed(2).replace(/0$/, '');
+  return String(n);
 }
