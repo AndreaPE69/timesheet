@@ -10,7 +10,7 @@ It runs entirely in the browser. There is no login and no server: data stays in 
 2. Click an hour, or drag over several hours (also across days). On the right choose **Kranji** or **MySep**, the activity (Sales & BD, Quotations & proposals, Technical support, Travel, Admin) and a short note, then **Save** (or Enter).
 3. **Delete** clears the selected hours. **Esc** cancels the selection.
 4. Tick **Vacation** under a day to mark it as vacation. Saturdays are light blue. Sundays, Italian public holidays and vacation days are light red.
-5. **Month** shows totals per company and per day. Export **PDF** or **Excel** for Kranji or MySep. The report lists each time block with activity and note, and has signature lines.
+5. **Month** shows totals per company and per day. Export **PDF** or **Excel** for Kranji or MySep. The report lists each time block with activity and note, and has a signature line for the consultant.
 6. **Year** shows the monthly totals and the split between the two companies.
 7. **Settings → Save backup** once a month. Keep the file in OneDrive. **Restore from backup** brings everything back.
 

@@ -107,7 +107,6 @@ export async function exportPdf(r: CompanyReport) {
   const sw = (W - 2 * M - 20) / 2;
   const sig: [string, string][] = [
     ['Consultant', r.consultant],
-    ['Approved by', r.company.legal],
   ];
   sig.forEach(([label, name], i) => {
     const x = M + i * (sw + 20);
