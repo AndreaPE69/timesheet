@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './lib/db';
+import { db, getSetting } from './lib/db';
 import { dayKind, formatDay, iso, daysInMonth, monthDates, todayIso, monthName } from './lib/dates';
 import { COMPANIES, blocks, hoursFor, hh } from './lib/model';
 import { buildReport } from './lib/report';
@@ -13,6 +13,8 @@ export default function MonthView({ year, month, consultant, onOpenDay }: { year
   const days = useMemo(() => new Map((records ?? []).map((d) => [d.date, d])), [records]);
   const today = todayIso();
   const [busy, setBusy] = useState('');
+  const hpd = useLiveQuery(() => getSetting<number>('hoursPerDay', 8), [], 8) || 8;
+  const d1 = (h: number) => Math.round((h / hpd) * 10) / 10;
 
   const totals = useMemo(() => {
     let k = 0, m = 0, worked = 0, vac = 0;
@@ -44,9 +46,9 @@ export default function MonthView({ year, month, consultant, onOpenDay }: { year
   return (
     <>
       <section className="cards">
-        <div className="card kranji"><div className="k">Kranji</div><div className="v">{totals.k} h</div><div className="s">{pct(totals.k)}% of total</div></div>
-        <div className="card mysep"><div className="k">MySep</div><div className="v">{totals.m} h</div><div className="s">{pct(totals.m)}% of total</div></div>
-        <div className="card"><div className="k">Total</div><div className="v">{totals.k + totals.m} h</div><div className="s">{pl(totals.worked, 'day')} worked</div></div>
+        <div className="card kranji"><div className="k">Kranji</div><div className="v">{d1(totals.k)} d <small>{totals.k} h</small></div><div className="s">{pct(totals.k)}% of total</div></div>
+        <div className="card mysep"><div className="k">MySep</div><div className="v">{d1(totals.m)} d <small>{totals.m} h</small></div><div className="s">{pct(totals.m)}% of total</div></div>
+        <div className="card"><div className="k">Total</div><div className="v">{d1(totals.k + totals.m)} d <small>{totals.k + totals.m} h</small></div><div className="s">{pl(totals.worked, 'day')} worked</div></div>
         <div className="card"><div className="k">Vacation</div><div className="v">{totals.vac}</div><div className="s">{totals.vac === 1 ? 'day' : 'days'}</div></div>
       </section>
 

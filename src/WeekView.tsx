@@ -25,6 +25,18 @@ export default function WeekView({ anchor }: { anchor: string }) {
     [year],
     0,
   );
+  const yearHours = useLiveQuery(
+    async () => {
+      let k = 0, m = 0;
+      await db.days.where('date').between(`${year}-01-01`, `${year}-12-31`, true, true).each((d) => {
+        k += hoursFor(d, 'kranji');
+        m += hoursFor(d, 'mysep');
+      });
+      return { k, m };
+    },
+    [year],
+    { k: 0, m: 0 },
+  );
 
   const [sel, setSel] = useState<{ a: Cell; b: Cell } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -135,10 +147,28 @@ export default function WeekView({ anchor }: { anchor: string }) {
   const weekM = dates.reduce((s, d) => s + hoursFor(days.get(d), 'mysep'), 0);
 
   const weekT = weekK + weekM;
-  const dd = (h: number) => {
-    const v = Math.round((h / hoursPerDay) * 10) / 10;
-    return `${v} ${v === 1 ? 'day' : 'days'}`;
-  };
+  const days1 = (h: number) => Math.round((h / hoursPerDay) * 10) / 10;
+  const yK = yearHours.k, yM = yearHours.m, yT = yK + yM;
+  const yPctK = yT ? Math.round((yK / yT) * 100) : 0;
+  const yPctM = yT ? 100 - yPctK : 0;
+  const Rows = ({ wh, yh, wp, yp }: { wh: number; yh: number; wp?: number; yp?: number }) => (
+    <table className="dt">
+      <tbody>
+        <tr>
+          <th>This week</th>
+          <td className="d">{days1(wh)} d</td>
+          <td>{wh} h</td>
+          <td>{wp !== undefined ? `${wp}%` : ''}</td>
+        </tr>
+        <tr className="yr">
+          <th>Year {year}</th>
+          <td className="d">{days1(yh)} d</td>
+          <td>{yh} h</td>
+          <td>{yp !== undefined ? `${yp}%` : ''}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
   const pctK = weekT ? Math.round((weekK / weekT) * 100) : 0;
   const pctM = weekT ? 100 - pctK : 0;
   const workdays = dates.filter((d) => dayKind(d).kind === 'workday' && !days.get(d)?.vacation).length;
@@ -147,19 +177,17 @@ export default function WeekView({ anchor }: { anchor: string }) {
     <>
     <section className="wdash">
       <div className="card kranji">
-        <div className="k">Kranji this week</div>
-        <div className="v">{weekK} h <small>{pctK}%</small></div>
-        <div className="s">{dd(weekK)}</div>
+        <div className="k">Kranji</div>
+        <Rows wh={weekK} yh={yK} wp={pctK} yp={yPctK} />
       </div>
       <div className="card mysep">
-        <div className="k">MySep this week</div>
-        <div className="v">{weekM} h <small>{pctM}%</small></div>
-        <div className="s">{dd(weekM)}</div>
+        <div className="k">MySep</div>
+        <Rows wh={weekM} yh={yM} wp={pctM} yp={yPctM} />
       </div>
       <div className="card">
-        <div className="k">Total this week</div>
-        <div className="v">{weekT} h <small>{dd(weekT)}</small></div>
-        <div className="s">Available: {workdays} working {workdays === 1 ? 'day' : 'days'} ({workdays * hoursPerDay} h)</div>
+        <div className="k">Total</div>
+        <Rows wh={weekT} yh={yT} />
+        <div className="s">This week available: {workdays} {workdays === 1 ? 'day' : 'days'} ({workdays * hoursPerDay} h)</div>
       </div>
       <div className="card vacation">
         <div className="k">Vacation {year}</div>

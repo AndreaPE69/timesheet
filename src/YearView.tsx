@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './lib/db';
+import { db, getSetting } from './lib/db';
 import { fmtHours, iso, monthName } from './lib/dates';
 import { hoursFor } from './lib/model';
 
@@ -20,6 +20,8 @@ export default function YearView({ year, onOpen }: { year: number; onOpen: (m: n
   }, [records]);
   const tot = rows.reduce((a, x) => ({ k: a.k + x.k, s: a.s + x.s, worked: a.worked + x.worked, vac: a.vac + x.vac }), { k: 0, s: 0, worked: 0, vac: 0 });
   const pct = (a: number, b: number) => (a + b > 0 ? `${Math.round((a / (a + b)) * 100)}%` : '');
+  const hpd = useLiveQuery(() => getSetting<number>('hoursPerDay', 8), [], 8) || 8;
+  const d1 = (h: number) => (h ? String(Math.round((h / hpd) * 10) / 10) : '');
   if (!records) return <div className="loading">Loading…</div>;
   return (
     <section className="year">
@@ -27,12 +29,15 @@ export default function YearView({ year, onOpen }: { year: number; onOpen: (m: n
         <thead>
           <tr>
             <th>Month</th>
+            <th className="num kranji">Kranji days</th>
             <th className="num kranji">Kranji h</th>
+            <th className="num mysep">MySep days</th>
             <th className="num mysep">MySep h</th>
+            <th className="num">Total days</th>
             <th className="num">Total h</th>
             <th className="num">Kranji %</th>
             <th className="num">MySep %</th>
-            <th className="num">Days worked</th>
+            <th className="num">Days with hours</th>
             <th className="num">Vacation</th>
           </tr>
         </thead>
@@ -40,9 +45,12 @@ export default function YearView({ year, onOpen }: { year: number; onOpen: (m: n
           {rows.map((x) => (
             <tr key={x.m} onClick={() => onOpen(x.m)} title="Open this month">
               <td>{monthName(x.m)}</td>
+              <td className="num strong">{d1(x.k)}</td>
               <td className="num">{x.k ? fmtHours(x.k) : ''}</td>
+              <td className="num strong">{d1(x.s)}</td>
               <td className="num">{x.s ? fmtHours(x.s) : ''}</td>
-              <td className="num strong">{x.k + x.s ? fmtHours(x.k + x.s) : ''}</td>
+              <td className="num strong">{d1(x.k + x.s)}</td>
+              <td className="num">{x.k + x.s ? fmtHours(x.k + x.s) : ''}</td>
               <td className="num">{pct(x.k, x.s)}</td>
               <td className="num">{pct(x.s, x.k)}</td>
               <td className="num">{x.worked || ''}</td>
@@ -53,8 +61,11 @@ export default function YearView({ year, onOpen }: { year: number; onOpen: (m: n
         <tfoot>
           <tr>
             <td>Total {year}</td>
+            <td className="num">{d1(tot.k) || 0}</td>
             <td className="num">{fmtHours(tot.k)}</td>
+            <td className="num">{d1(tot.s) || 0}</td>
             <td className="num">{fmtHours(tot.s)}</td>
+            <td className="num">{d1(tot.k + tot.s) || 0}</td>
             <td className="num">{fmtHours(tot.k + tot.s)}</td>
             <td className="num">{pct(tot.k, tot.s)}</td>
             <td className="num">{pct(tot.s, tot.k)}</td>

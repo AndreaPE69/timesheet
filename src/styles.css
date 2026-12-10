@@ -49,6 +49,7 @@ main { padding-top: 16px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .card .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .card .v { font-size: 24px; font-weight: 700; margin-top: 2px; }
+.card .v small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
 .card .s { color: var(--muted); font-size: 12px; }
 .card.kranji { border-top: 3px solid var(--kranji); }
 .card.mysep { border-top: 3px solid var(--mysep); }
@@ -71,10 +72,17 @@ main { padding-top: 16px; }
 .total { font-weight: 700; }
 
 /* ---------- Week grid ---------- */
-.wdash { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1.4fr; gap: 12px; margin-bottom: 12px; }
+.wdash { display: grid; grid-template-columns: 1.2fr 1.2fr 1.2fr 0.9fr 1.2fr; gap: 12px; margin-bottom: 12px; }
 .wdash .v small { font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 4px; }
 .wdash .card.kranji .v small { color: var(--kranji); }
 .wdash .card.mysep .v small { color: var(--mysep); }
+.dt { border-collapse: collapse; width: 100%; margin-top: 4px; }
+.dt th { text-align: left; font-weight: 400; color: var(--muted); font-size: 12px; padding: 2px 0; white-space: nowrap; }
+.dt td { text-align: right; font-size: 13px; padding: 2px 0 2px 8px; white-space: nowrap; color: var(--muted); }
+.dt td.d { font-size: 17px; font-weight: 700; color: var(--text); }
+.dt tr.yr { border-top: 1px solid var(--line); }
+.card.kranji .dt td.d { color: var(--kranji); }
+.card.mysep .dt td.d { color: var(--mysep); }
 .wdash .card.vacation { border-top: 3px solid var(--vac); }
 .split .bar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: #e2e8f0; margin: 6px 0 4px; }
 .split .bar > div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; min-width: 4px; }
