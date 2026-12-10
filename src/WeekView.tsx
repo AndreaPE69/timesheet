@@ -121,7 +121,40 @@ export default function WeekView({ anchor }: { anchor: string }) {
   const weekK = dates.reduce((s, d) => s + hoursFor(days.get(d), 'kranji'), 0);
   const weekM = dates.reduce((s, d) => s + hoursFor(days.get(d), 'mysep'), 0);
 
+  const weekT = weekK + weekM;
+  const pctK = weekT ? Math.round((weekK / weekT) * 100) : 0;
+  const pctM = weekT ? 100 - pctK : 0;
+  const workdays = dates.filter((d) => dayKind(d).kind === 'workday' && !days.get(d)?.vacation).length;
+
   return (
+    <>
+    <section className="wdash">
+      <div className="card kranji">
+        <div className="k">Kranji this week</div>
+        <div className="v">{weekK} h <small>{pctK}%</small></div>
+      </div>
+      <div className="card mysep">
+        <div className="k">MySep this week</div>
+        <div className="v">{weekM} h <small>{pctM}%</small></div>
+      </div>
+      <div className="card">
+        <div className="k">Total this week</div>
+        <div className="v">{weekT} h</div>
+        <div className="s">{workdays} working {workdays === 1 ? 'day' : 'days'} = {workdays * (WORK_END - WORK_START)} h at 09:00-18:00</div>
+      </div>
+      <div className="card split">
+        <div className="k">Split</div>
+        <div className="bar" title={`Kranji ${pctK}% - MySep ${pctM}%`}>
+          {weekT === 0 ? <div className="empty">No hours yet</div> : (
+            <>
+              {weekK > 0 && <div className="kranji" style={{ width: `${pctK}%` }}>{pctK >= 12 ? `${pctK}%` : ''}</div>}
+              {weekM > 0 && <div className="mysep" style={{ width: `${pctM}%` }}>{pctM >= 12 ? `${pctM}%` : ''}</div>}
+            </>
+          )}
+        </div>
+        <div className="s"><span className="kk">Kranji</span> · <span className="mm">MySep</span></div>
+      </div>
+    </section>
     <div className="week">
       <div className="grid-wrap">
         <div className="wk-head">
@@ -231,5 +264,6 @@ export default function WeekView({ anchor }: { anchor: string }) {
         )}
       </aside>
     </div>
+    </>
   );
 }
