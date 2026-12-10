@@ -71,10 +71,11 @@ main { padding-top: 16px; }
 .total { font-weight: 700; }
 
 /* ---------- Week grid ---------- */
-.wdash { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 12px; margin-bottom: 12px; }
+.wdash { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1.4fr; gap: 12px; margin-bottom: 12px; }
 .wdash .v small { font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 4px; }
 .wdash .card.kranji .v small { color: var(--kranji); }
 .wdash .card.mysep .v small { color: var(--mysep); }
+.wdash .card.vacation { border-top: 3px solid var(--vac); }
 .split .bar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: #e2e8f0; margin: 6px 0 4px; }
 .split .bar > div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; min-width: 4px; }
 .split .bar .kranji { background: var(--kranji); }
@@ -174,7 +175,11 @@ main { padding-top: 16px; }
 .ok { color: #15803d; }
 
 @media (max-width: 1000px) {
-  .wdash { grid-template-columns: 1fr 1fr; }
+  .wdash { grid-template-columns: 1fr 1fr 1fr; }
   .week { grid-template-columns: 1fr; }
   .side { position: static; }
 }
+
+.numset { display: grid; grid-template-columns: 200px 90px; gap: 4px 12px; align-items: center; margin: 8px 0; }
+.numset input { width: 90px; text-align: right; }
+.numset small { grid-column: 1 / -1; }

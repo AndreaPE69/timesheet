@@ -1,7 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { makeBackup, restoreBackup, setSetting } from './lib/db';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getSetting, makeBackup, restoreBackup, setSetting } from './lib/db';
 import { downloadBlob } from './lib/export';
 import { todayIso } from './lib/dates';
+
+function NumberSetting({ k, label, help, def, min, max }: { k: string; label: string; help: string; def: number; min: number; max: number }) {
+  const v = useLiveQuery(() => getSetting<number>(k, def), [k], def);
+  const [t, setT] = useState(String(v));
+  useEffect(() => setT(String(v)), [v]);
+  return (
+    <label className="numset">
+      <span>{label}</span>
+      <input
+        inputMode="decimal"
+        value={t}
+        onChange={(e) => setT(e.target.value)}
+        onBlur={() => {
+          const n = Number(t.replace(',', '.'));
+          if (Number.isFinite(n) && n >= min && n <= max) setSetting(k, n);
+          else setT(String(v));
+        }}
+      />
+      <small className="muted">{help}</small>
+    </label>
+  );
+}
 
 export default function SettingsView({ consultant, lastBackup }: { consultant: string; lastBackup: number }) {
   const [name, setName] = useState(consultant);
@@ -33,6 +56,11 @@ export default function SettingsView({ consultant, lastBackup }: { consultant: s
         <h2>Consultant</h2>
         <p>Name printed on the PDF and Excel reports.</p>
         <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && setSetting('consultant', name.trim())} />
+      </div>
+      <div className="panel">
+        <h2>Days and vacation</h2>
+        <NumberSetting k="hoursPerDay" label="Hours in a working day" help="Used to turn hours into days in the week dashboard." def={8} min={1} max={24} />
+        <NumberSetting k="vacationAllowance" label="Vacation days per year" help="Shown as used/allowed in the week dashboard. Only Monday-Friday vacation days that are not public holidays are counted." def={25} min={0} max={366} />
       </div>
       <div className="panel">
         <h2>Backup</h2>

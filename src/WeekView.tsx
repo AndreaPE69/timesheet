@@ -12,6 +12,19 @@ export default function WeekView({ anchor }: { anchor: string }) {
   const records = useLiveQuery(() => db.days.where('date').between(dates[0], dates[6], true, true).toArray(), [dates[0]]);
   const days = useMemo(() => new Map((records ?? []).map((r) => [r.date, r])), [records]);
   const today = todayIso();
+  const year = parseIso(anchor).y;
+  const hoursPerDay = useLiveQuery(() => getSetting<number>('hoursPerDay', 8), [], 8) || 8;
+  const allowance = useLiveQuery(() => getSetting<number>('vacationAllowance', 25), [], 25);
+  const vacUsed = useLiveQuery(
+    () =>
+      db.days
+        .where('date')
+        .between(`${year}-01-01`, `${year}-12-31`, true, true)
+        .filter((d) => d.vacation && dayKind(d.date).kind === 'workday')
+        .count(),
+    [year],
+    0,
+  );
 
   const [sel, setSel] = useState<{ a: Cell; b: Cell } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -122,6 +135,10 @@ export default function WeekView({ anchor }: { anchor: string }) {
   const weekM = dates.reduce((s, d) => s + hoursFor(days.get(d), 'mysep'), 0);
 
   const weekT = weekK + weekM;
+  const dd = (h: number) => {
+    const v = Math.round((h / hoursPerDay) * 10) / 10;
+    return `${v} ${v === 1 ? 'day' : 'days'}`;
+  };
   const pctK = weekT ? Math.round((weekK / weekT) * 100) : 0;
   const pctM = weekT ? 100 - pctK : 0;
   const workdays = dates.filter((d) => dayKind(d).kind === 'workday' && !days.get(d)?.vacation).length;
@@ -132,15 +149,22 @@ export default function WeekView({ anchor }: { anchor: string }) {
       <div className="card kranji">
         <div className="k">Kranji this week</div>
         <div className="v">{weekK} h <small>{pctK}%</small></div>
+        <div className="s">{dd(weekK)}</div>
       </div>
       <div className="card mysep">
         <div className="k">MySep this week</div>
         <div className="v">{weekM} h <small>{pctM}%</small></div>
+        <div className="s">{dd(weekM)}</div>
       </div>
       <div className="card">
         <div className="k">Total this week</div>
-        <div className="v">{weekT} h</div>
-        <div className="s">{workdays} working {workdays === 1 ? 'day' : 'days'} = {workdays * (WORK_END - WORK_START)} h at 09:00-18:00</div>
+        <div className="v">{weekT} h <small>{dd(weekT)}</small></div>
+        <div className="s">Available: {workdays} working {workdays === 1 ? 'day' : 'days'} ({workdays * hoursPerDay} h)</div>
+      </div>
+      <div className="card vacation">
+        <div className="k">Vacation {year}</div>
+        <div className="v">{vacUsed}/{allowance} <small>days</small></div>
+        <div className="s">{Math.max(0, allowance - vacUsed)} left{vacUsed > allowance ? ` · ${vacUsed - allowance} over` : ''}</div>
       </div>
       <div className="card split">
         <div className="k">Split</div>
@@ -152,7 +176,7 @@ export default function WeekView({ anchor }: { anchor: string }) {
             </>
           )}
         </div>
-        <div className="s"><span className="kk">Kranji</span> · <span className="mm">MySep</span></div>
+        <div className="s"><span className="kk">Kranji</span> · <span className="mm">MySep</span> · 1 day = {hoursPerDay} h</div>
       </div>
     </section>
     <div className="week">
