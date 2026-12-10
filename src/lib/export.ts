@@ -1,6 +1,11 @@
 import type { CompanyReport } from './report';
 import { periodLabel, reportFileName } from './report';
 import { formatDay } from './dates';
+// Static imports: the export code is part of the main bundle, so it is always
+// there (and cached for offline use) even right after an app update.
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import ExcelJS from 'exceljs';
 
 export function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -20,8 +25,6 @@ const hex = (h: string): [number, number, number] => [
 ];
 
 export async function exportPdf(r: CompanyReport) {
-  const { jsPDF } = await import('jspdf');
-  const autoTable = (await import('jspdf-autotable')).default;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const M = 15;
@@ -132,7 +135,6 @@ export async function exportPdf(r: CompanyReport) {
 }
 
 export async function exportXlsx(r: CompanyReport) {
-  const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(`${r.company.name} ${r.year}-${String(r.month).padStart(2, '0')}`);
   ws.columns = [{ width: 18 }, { width: 14 }, { width: 8 }, { width: 26 }, { width: 60 }];
